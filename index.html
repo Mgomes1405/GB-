@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover"/>
+
+<title>ChatApp Responsivo</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+html, body{
+    width:100%;
+    height:100%;
+    overflow:hidden;
+    background:#0f172a;
+    color:white;
+}
+
+body{
+    position:fixed;
+    inset:0;
+}
+
+.app{
+    display:flex;
+    width:100%;
+    height:100dvh;
+}
+
+/* SIDEBAR */
+
+.sidebar{
+    width:300px;
+    background:#111827;
+    border-right:1px solid #1e293b;
+    display:flex;
+    flex-direction:column;
+    transition:0.3s;
+}
+
+.logo{
+    padding:20px;
+    font-size:22px;
+    font-weight:bold;
+    text-align:center;
+    border-bottom:1px solid #1e293b;
+}
+
+.user{
+    padding:15px;
+    border-bottom:1px solid #1e293b;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+
+.rooms{
+    flex:1;
+    overflow-y:auto;
+}
+
+.room{
+    padding:15px;
+    cursor:pointer;
+    border-bottom:1px solid #1e293b;
+    transition:0.2s;
+}
+
+.room:hover{
+    background:#1e293b;
+}
+
+.room.active{
+    background:#2563eb;
+}
+
+.actions{
+    padding:15px;
+    border-top:1px solid #1e293b;
+}
+
+.actions button{
+    width:100%;
+    margin-top:10px;
+}
+
+/* CHAT */
+
+.chat-container{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    width:100%;
+    overflow:hidden;
+}
+
+.chat-header{
+    height:70px;
+    min-height:70px;
+    background:#111827;
+    border-bottom:1px solid #1e293b;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    padding:0 20px;
+}
+
+.header-left{
+    display:flex;
+    align-items:center;
+    gap:12px;
+}
+
+.mobile-menu{
+    display:none;
+    font-size:22px;
+    cursor:pointer;
+}
+
+.messages{
+    flex:1;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    scroll-behavior:smooth;
+}
+
+.message{
+    max-width:75%;
+    padding:12px 14px;
+    border-radius:16px;
+    line-height:1.4;
+    word-break:break-word;
+}
+
+.sent{
+    align-self:flex-end;
+    background:#2563eb;
+}
+
+.received{
+    align-self:flex-start;
+    background:#1e293b;
+}
+
+.message small{
+    display:block;
+    margin-top:5px;
+    font-size:11px;
+    opacity:0.7;
+}
+
+.input-area{
+    background:#111827;
+    border-top:1px solid #1e293b;
+    padding:12px;
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom));
+}
+
+.input-wrapper{
+    flex:1;
+}
+
+.input-area input{
+    width:100%;
+    border:none;
+    outline:none;
+    background:#1e293b;
+    color:white;
+    border-radius:14px;
+    padding:14px;
+    font-size:16px;
+}
+
+button{
+    border:none;
+    cursor:pointer;
+    background:#2563eb;
+    color:white;
+    padding:14px 18px;
+    border-radius:14px;
+    font-weight:bold;
+    transition:0.2s;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+/* MOBILE */
+
+@media(max-width:768px){
+
+    .sidebar{
+        position:fixed;
+        left:-100%;
+        top:0;
+        height:100dvh;
+        z-index:1000;
+    }
+
+    .sidebar.open{
+        left:0;
+    }
+
+    .mobile-menu{
+        display:block;
+    }
+
+    .chat-header{
+        padding:0 15px;
+    }
+
+    .chat-header h2{
+        font-size:18px;
+    }
+
+    .message{
+        max-width:90%;
+    }
+
+    .input-area{
+        position:sticky;
+        bottom:0;
+    }
+
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+
+        <div class="logo">
+            ChatApp
+        </div>
+
+        <div class="user">
+            <strong>Usuário</strong>
+            <span>🟢 Online</span>
+        </div>
+
+        <div class="rooms" id="rooms">
+
+            <div class="room active" data-room="Sala Geral">
+                Sala Geral
+            </div>
+
+            <div class="room" data-room="Games">
+                Games
+            </div>
+
+            <div class="room" data-room="Esportes">
+                Esportes
+            </div>
+
+        </div>
+
+        <div class="actions">
+
+            <button id="newPrivate">
+                + Chat Privado
+            </button>
+
+            <button id="newRoom">
+                + Nova Sala
+            </button>
+
+        </div>
+
+    </aside>
+
+    <!-- CHAT -->
+    <main class="chat-container">
+
+        <header class="chat-header">
+
+            <div class="header-left">
+
+                <div class="mobile-menu" id="menuBtn">
+                    ☰
+                </div>
+
+                <h2 id="roomTitle">
+                    Sala Geral
+                </h2>
+
+            </div>
+
+            <button id="notifyBtn">
+                🔔
+            </button>
+
+        </header>
+
+        <!-- MENSAGENS -->
+        <section class="messages" id="messages">
+
+            <div class="message received">
+                Bem-vindo ao ChatApp!
+                <small>Sistema • Agora</small>
+            </div>
+
+        </section>
+
+        <!-- INPUT -->
+        <footer class="input-area">
+
+            <div class="input-wrapper">
+
+                <input
+                    type="text"
+                    id="messageInput"
+                    placeholder="Digite sua mensagem..."
+                    autocomplete="off"
+                    autocorrect="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    enterkeyhint="send"
+                />
+
+            </div>
+
+            <button id="sendBtn">
+                Enviar
+            </button>
+
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+
+/* =========================
+   ELEMENTOS
+========================= */
+
+const rooms = document.getElementById("rooms");
+const roomTitle = document.getElementById("roomTitle");
+const messages = document.getElementById("messages");
+const input = document.getElementById("messageInput");
+const sidebar = document.getElementById("sidebar");
+
+let currentRoom = "Sala Geral";
+
+/* =========================
+   TROCAR SALA
+========================= */
+
+rooms.addEventListener("click", (e)=>{
+
+    if(!e.target.classList.contains("room")) return;
+
+    document.querySelectorAll(".room")
+    .forEach(room=>room.classList.remove("active"));
+
+    e.target.classList.add("active");
+
+    currentRoom = e.target.dataset.room;
+
+    roomTitle.innerText = currentRoom;
+
+    addSystemMessage(`Você entrou em "${currentRoom}"`);
+
+    sidebar.classList.remove("open");
+
+});
+
+/* =========================
+   MENSAGEM SISTEMA
+========================= */
+
+function addSystemMessage(text){
+
+    const div = document.createElement("div");
+
+    div.className = "message received";
+
+    div.innerHTML = `
+        ${text}
+        <small>Sistema • Agora</small>
+    `;
+
+    messages.appendChild(div);
+
+    scrollBottom();
+
+}
+
+/* =========================
+   ENVIAR MENSAGEM
+========================= */
+
+function sendMessage(){
+
+    const text = input.value.trim();
+
+    if(!text) return;
+
+    const div = document.createElement("div");
+
+    div.className = "message sent";
+
+    div.innerHTML = `
+        ${text}
+        <small>Você • Agora</small>
+    `;
+
+    messages.appendChild(div);
+
+    /* LIMPA INPUT */
+    input.value = "";
+
+    /* REMOVE FOCO */
+    input.blur();
+
+    /* FECHA TECLADO MOBILE */
+    document.activeElement.blur();
+
+    scrollBottom();
+
+    notify("Mensagem enviada");
+
+    fakeReply();
+
+}
+
+/* BOTÃO */
+
+document.getElementById("sendBtn")
+.addEventListener("click", sendMessage);
+
+/* ENTER */
+
+input.addEventListener("keydown", (e)=>{
+
+    if(e.key === "Enter"){
+
+        e.preventDefault();
+
+        sendMessage();
+
+    }
+
+});
+
+/* =========================
+   SCROLL
+========================= */
+
+function scrollBottom(){
+
+    requestAnimationFrame(()=>{
+
+        messages.scrollTop = messages.scrollHeight;
+
+    });
+
+}
+
+/* =========================
+   RESPOSTA AUTOMÁTICA
+========================= */
+
+function fakeReply(){
+
+    setTimeout(()=>{
+
+        const div = document.createElement("div");
+
+        div.className = "message received";
+
+        div.innerHTML = `
+            Nova mensagem em "${currentRoom}"
+            <small>Bot • Agora</small>
+        `;
+
+        messages.appendChild(div);
+
+        scrollBottom();
+
+        notify("Nova mensagem recebida");
+
+    },1000);
+
+}
+
+/* =========================
+   NOTIFICAÇÕES
+========================= */
+
+async function enableNotifications(){
+
+    if(!("Notification" in window)){
+
+        alert("Navegador sem suporte.");
+
+        return;
+
+    }
+
+    if(Notification.permission === "granted"){
+
+        alert("Notificações já ativas.");
+
+        return;
+
+    }
+
+    const permission = await Notification.requestPermission();
+
+    if(permission === "granted"){
+
+        alert("Notificações ativadas!");
+
+    }
+
+}
+
+document.getElementById("notifyBtn")
+.addEventListener("click", enableNotifications);
+
+function notify(text){
+
+    if(Notification.permission === "granted"){
+
+        new Notification("ChatApp",{
+            body:text
+        });
+
+    }
+
+}
+
+/* =========================
+   NOVA SALA
+========================= */
+
+document.getElementById("newRoom")
+.addEventListener("click", ()=>{
+
+    const room = prompt("Nome da sala:");
+
+    if(!room) return;
+
+    createRoom(room);
+
+});
+
+/* =========================
+   CHAT PRIVADO
+========================= */
+
+document.getElementById("newPrivate")
+.addEventListener("click", ()=>{
+
+    const user = prompt("Nome do usuário:");
+
+    if(!user) return;
+
+    createRoom(`Privado - ${user}`);
+
+});
+
+/* =========================
+   CRIAR SALA
+========================= */
+
+function createRoom(name){
+
+    const div = document.createElement("div");
+
+    div.className = "room";
+
+    div.dataset.room = name;
+
+    div.innerText = name;
+
+    rooms.appendChild(div);
+
+}
+
+/* =========================
+   MENU MOBILE
+========================= */
+
+document.getElementById("menuBtn")
+.addEventListener("click", ()=>{
+
+    sidebar.classList.toggle("open");
+
+});
+
+/* =========================
+   FECHAR MENU FORA
+========================= */
+
+document.addEventListener("click", (e)=>{
+
+    if(
+        window.innerWidth <= 768 &&
+        !sidebar.contains(e.target) &&
+        !e.target.closest("#menuBtn")
+    ){
+
+        sidebar.classList.remove("open");
+
+    }
+
+});
+
+/* =========================
+   AJUSTE TECLADO MOBILE
+========================= */
+
+window.addEventListener("resize", ()=>{
+
+    scrollBottom();
+
+});
+
+/* =========================
+   iOS + ANDROID FIX
+========================= */
+
+input.addEventListener("focus", ()=>{
+
+    setTimeout(scrollBottom, 300);
+
+});
+
+</script>
+
+</body>
+</html>
